@@ -1,3 +1,29 @@
 # Recipes
 
 One Markdown file per recipe in `recipes/`. Copy `TEMPLATE.md` to start a new one.
+
+## Soups
+
+- [Chicken Tortilla Soup](recipes/chicken-tortilla-soup.md)
+- [Chicken Marsala Mushroom Soup](recipes/chicken-marsala-mushroom-soup.md)
+
+## Chicken mains
+
+- [Garlic-Ginger Chicken & Mushroom Stir-Fry](recipes/garlic-ginger-chicken-mushroom-stir-fry.md)
+- [Chicken Mushroom Stroganoff](recipes/chicken-mushroom-stroganoff.md)
+- [Fish Sauce Caramel Chicken Thighs](recipes/fish-sauce-caramel-chicken-thighs.md)
+- [Pan-Seared Garlic Herb Chicken Thighs](recipes/pan-seared-garlic-herb-chicken-thighs.md)
+- [Blackened Chicken Thighs Alfredo with Steamed Broccoli](recipes/blackened-chicken-thighs-alfredo.md)
+
+## Salmon
+
+- [Lemon-Garlic Salmon with Lemony Orzo & Asparagus](recipes/lemon-garlic-salmon-orzo-asparagus.md)
+
+## Sides
+
+- [Instant Pot Cilantro Lime Jasmine Rice](recipes/instant-pot-cilantro-lime-jasmine-rice.md)
+- [Crispy Smashed Butter Gold Potatoes](recipes/crispy-smashed-butter-gold-potatoes.md)
+
+## Full dinners
+
+- [Melting Cabbage + Smashed Potatoes Dinner](recipes/melting-cabbage-smashed-potatoes-dinner.md)
