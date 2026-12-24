@@ -2,7 +2,7 @@
 
 - **Source:** [Garlic Noodles – Kenji’s Cooking Show](https://www.youtube.com/watch?v=wK9OHVxB_Z8), J. Kenji López-Alt
 - **Serves:** 2–3
-- **Time:**
+- **Time:** about 20 minutes (estimated)
 
 ## At a glance
 

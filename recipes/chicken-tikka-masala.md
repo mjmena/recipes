@@ -2,7 +2,7 @@
 
 - **Source:** Marty’s own notes (Tikka Masala.md)
 - **Serves:** 4 (estimated)
-- **Time:**
+- **Time:** about 1 hour 10 minutes (estimated)
 
 ## Ingredients
 
