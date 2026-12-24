@@ -9,6 +9,7 @@ One Markdown file per recipe in `recipes/`. Copy `TEMPLATE.md` to start a new on
 
 ## Chicken mains
 
+- [Chicken Tikka Masala](recipes/chicken-tikka-masala.md)
 - [Garlic-Ginger Chicken & Mushroom Stir-Fry](recipes/garlic-ginger-chicken-mushroom-stir-fry.md)
 - [Chicken Mushroom Stroganoff](recipes/chicken-mushroom-stroganoff.md)
 - [Fish Sauce Caramel Chicken Thighs](recipes/fish-sauce-caramel-chicken-thighs.md)

@@ -17,6 +17,16 @@ const CHARTS = {
     '{3 cup|cups} chicken broth', '{1 tsp} fresh thyme leaves',
     o('brown over medium-high, 6 min, set aside', '{1 lb} boneless skinless chicken thighs, bite-size pieces', '{0.5 tsp} salt', '{0.25 tsp} black pepper', '{1 tbsp} olive oil')),
     '{0.5 cup|cups} heavy cream', '{0.5 tsp} salt', '{0.25 tsp} black pepper'), '{0.25 cup|cups} grated parmesan', '{2 tbsp} parsley')},
+'chicken-tikka-masala': {group: 'Chicken', tree:
+  o('garnish, serve with garlic butter rice and naan', o('cook until chicken is done and sauce is thick, 8–10 min, thin with water if needed',
+    o('brown over medium-high in small batches, 3 min per side, keep warm', o('marinate 10 min to 1 hour, or overnight',
+      '{28 oz} ({800 g}) boneless skinless chicken thighs, bite-sized pieces', '{1 cup|cups} plain yogurt', '{1.5 tbsp} minced garlic', '{1 tbsp} ginger', '{2 tsp} garam masala', '{1 tsp} turmeric', '{1 tsp} ground cumin', '{1 tsp} Kashmiri chili (or {0.5 tsp} ground red chili powder)', '{1 tsp} salt'),
+      '{2 tbsp} vegetable or canola oil'),
+    o('stir through', o('simmer until thick and deep brown red, 10–15 min', o('fry 20 sec', o('sauté 1 min', o('fry in the same pan until soft, 3 min, scrape up the browned bits', '{2 tbsp} butter', '{2 small onion|small onions} (or {1 large|large}), finely diced'),
+      '{1.5 tbsp} garlic, finely grated', '{1 tbsp} ginger, finely grated'), '{1.5 tsp} garam masala', '{1.5 tsp} ground cumin', '{1 tsp} turmeric powder', '{1 tsp} ground coriander'),
+      '{14 oz} ({400 g}) tomato puree (tomato sauce/passata)', '{1 tsp} Kashmiri chili (optional)', '{1 tsp} ground red chili powder, to taste', '{1 tsp} salt'),
+      '{1.25 cup|cups} heavy or thickened cream (or evaporated milk)', '{1 tsp} brown sugar'),
+    '{0.25 cup|cups} water, if needed'), '{4 tbsp} fresh cilantro')},
 'garlic-ginger-chicken-mushroom-stir-fry': {group: 'Chicken', tree:
   o('serve over rice, sprinkle on top', o('toss until glossy, 1 min',
     o('sear over high, 2 min per side, set aside', o('toss, sit 10 min', '{1 lb} chicken breast, thinly sliced', '{1 tbsp} cornstarch', '{1 tbsp} soy sauce'), '{1 tbsp} neutral oil'),
