@@ -45,6 +45,18 @@ th,td{border:0 solid var(--line);border-width:0 1.5px 1.5px 0;padding:0;font-wei
 ol{padding-left:1.4em;margin:12px 0 0;display:grid;gap:10px;max-width:68ch}li::marker{font-weight:600}
 aside{display:grid;gap:10px;align-content:start}
 @media(max-width:760px){.body{grid-template-columns:minmax(0,1fr)}.ing{width:44vw}table{font-size:14px}.ing label{padding:6px 8px;gap:8px}}
+#page main{display:flex;flex-direction:column}
+#page main>section{width:100%}#page main>section+section{padding-top:0}
+#page main>section:first-child{padding-bottom:0}#scaled:not(:empty){margin-bottom:14px}
+.narrow{display:none}
+#items{list-style:none;margin:10px 0 0;padding:0;border-top:2px solid var(--line)}
+#items li{border-bottom:1px solid color-mix(in srgb,var(--line) 35%,var(--bg))}
+#items label{display:flex;gap:14px;align-items:center;min-height:50px;padding:8px 4px;font-size:17px;line-height:1.35;cursor:pointer}
+#items input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--red)}
+#items small{display:block;font-size:14px;color:var(--soft)}
+#items li:has(:checked){background:var(--done)}#items :checked+span{text-decoration:line-through;color:var(--soft)}
+@media(max-width:760px){.narrow{display:block}#chartbox{order:3}#page main>section:first-child{padding-bottom:28px}
+#chart .ing input{display:none}#chartbox .scroll{margin-top:12px}#steps{font-size:18px;gap:16px}}
 </style></head><body>
 <div id="home">
 <header class="band sun top"><h1>Marty's recipes</h1><input type="search" id="q" placeholder="Search by name or ingredient" aria-label="Search recipes"></header>
@@ -56,9 +68,11 @@ aside{display:grid;gap:10px;align-content:start}
 <section class="band"><div class="tools">
 <div class="step"><span id="sl">Servings</span><button id="less" aria-label="Fewer servings">−</button><output id="n" aria-labelledby="sl"></output><button id="more" aria-label="More servings">+</button><button id="reset">Reset</button></div>
 <div class="step"><span id="prep" role="status"></span><button id="clear">Clear checks</button></div></div>
-<div class="scroll" tabindex="0" role="region" aria-label="Recipe chart"><table id="chart"></table></div>
-<p class="note" id="scaled" style="margin-top:12px"></p></section>
-<section class="band body" style="padding-top:0"><div><h2>Steps</h2><ol id="steps"></ol></div><aside id="aside"></aside></section>
+<p class="note" id="scaled"></p>
+<div class="narrow"><h2>Ingredients</h2><ul id="items"></ul></div></section>
+<section class="band" id="chartbox"><h2 class="narrow">Chart</h2><p class="note narrow">Swipe sideways, or turn your phone.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Recipe chart"><table id="chart"></table></div></section>
+<section class="band body"><div><h2>Steps</h2><ol id="steps"></ol></div><aside id="aside"></aside></section>
 </main></div>
 <script>
 /*CHARTS*/
@@ -96,14 +110,14 @@ const fill = (s, f) => s.replace(/\{([\d.]+)(?: ([^}|]+)(?:\|([^}]+))?)?\}/g, (_
 const depth = t => t.op ? 1 + Math.max(...t.kids.map(depth)) : 0;
 const layout = tree => {
   const cells = []; let row = 0;
-  const put = (t, end) => {
+  const put = (t, end, use) => {
     if (!t.op) {
-      cells.push({r: row, c: 0, rs: 1, cs: 1, ing: t});
+      cells.push({r: row, c: 0, rs: 1, cs: 1, ing: t, use});
       if (end > 1) cells.push({r: row, c: 1, rs: 1, cs: end - 1});
       row++; return;
     }
     const d = depth(t), r = row;
-    t.kids.forEach(k => put(k, d));
+    t.kids.forEach(k => put(k, d, t.op));
     cells.push({r, c: d, rs: row - r, cs: end - d, op: t.op});
   };
   const w = depth(tree) + 1; put(tree, w);
@@ -134,10 +148,15 @@ const draw = () => {
   const rows = Array.from({length: l.rows}, () => '');
   l.cells.forEach(c => {
     const span = `${c.rs > 1 ? ` rowspan="${c.rs}"` : ''}${c.cs > 1 ? ` colspan="${c.cs}"` : ''}`;
-    rows[c.r] += c.ing ? `<th scope="row" class="ing"><label><input type="checkbox" id="c${c.r}" ${checks.includes(c.r) ? 'checked' : ''}><span>${fill(c.ing, f)}</span></label></th>`
+    rows[c.r] += c.ing ? `<th scope="row" class="ing"><label><input type="checkbox" id="c${c.r}" data-r="${c.r}" ${checks.includes(c.r) ? 'checked' : ''}><span>${fill(c.ing, f)}</span></label></th>`
       : c.op ? `<td class="op${c.c + c.cs === l.cols ? ' edge' : ''}"${span}>${fill(c.op, f)}</td>` : `<td${span}></td>`;
   });
   $('chart').innerHTML = (CHARTS[id].first ? `<tr><td class="first" colspan="${l.cols}">${CHARTS[id].first}</td></tr>` : '') + rows.map(r => `<tr>${r}</tr>`).join('');
+  const ings = l.cells.filter(c => c.ing), bare = c => c.ing.replace(/\{[^}]*\}/g, '').split(/[,(]/)[0].trim();
+  $('items').innerHTML = ings.map(c => {
+    const twice = bare(c) && ings.filter(x => bare(x) === bare(c)).length > 1;
+    return `<li><label><input type="checkbox" id="i${c.r}" data-r="${c.r}" ${checks.includes(c.r) ? 'checked' : ''}><span>${fill(c.ing, f)}${twice ? `<small>for: ${fill(c.use, f).split(',')[0]}</small>` : ''}</span></label></li>`;
+  }).join('');
   $('steps').innerHTML = t.steps.map(s => `<li>${fill(s, f)}</li>`).join('');
   $('aside').innerHTML = (t.notes ? `<h2>Notes</h2><p>${fill(t.notes, f)}</p>` : '') + `<h2>Source</h2><p>${t.source}</p>`;
   $('scaled').textContent = (t.serves.includes('–') ? `Written to serve ${t.serves}; scaled here as ${base()}. ` : '') + (f === 1 ? '' : 'Amounts are scaled and rounded to easy measures. Times and temperatures are not: bigger batches may need more time, a bigger pan or browning in rounds.');
@@ -148,8 +167,9 @@ $('less').onclick = () => setN(n - 1);
 $('more').onclick = () => setN(n + 1);
 $('reset').onclick = () => setN(base());
 $('clear').onclick = () => { checks = []; save('c:' + id, checks); draw() };
-$('chart').onchange = e => {
-  const r = +e.target.id.slice(1);
+$('chart').onchange = $('items').onchange = e => {
+  const r = +e.target.dataset.r;
+  $('c' + r).checked = $('i' + r).checked = e.target.checked;
   checks = e.target.checked ? [...checks, r] : checks.filter(x => x !== r);
   save('c:' + id, checks); progress();
 };
