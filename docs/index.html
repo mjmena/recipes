@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Marty's recipes</title>
+<meta name="claude:search" content="A personal recipe book and cookbook. Each recipe is a chart with ingredients down the left and steps merging to the right, in the style of Cooking For Engineers. Change the servings to scale every amount, and tick off ingredients while prepping. Bold turmeric yellow with a deep aubergine ink.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Gabarito:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1020);--ink:light-dark(#2b1530,#f8eefa);--soft:light-dark(#6a5670,#c3b0c8);--sun:light-dark(#ffc62e,#4a2a52);--line:light-dark(#2b1530,#8d7294);--done:light-dark(#fff0c2,#352039);--red:light-dark(#c4281a,#ff8a75)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Gabarito,Figtree,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,50px)}h2{font-size:25px}
+a{color:inherit}p{margin:0;max-width:66ch}
+.band{padding:clamp(20px,4vw,44px) max(16px,calc((100% - 1180px)/2))}
+.sun{background:var(--sun)}
+.top{display:grid;gap:14px}
+input[type=search]{width:min(100%,420px);height:48px;padding:0 16px;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:6px}
+button,.back{font:600 16px Figtree,system-ui,sans-serif;min-height:44px;min-width:44px;padding:0 14px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:6px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+.back{display:inline-flex;align-items:center;justify-self:start;text-decoration:none}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#list section+section{margin-top:36px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:24px 20px;margin-top:14px}
+.card{text-decoration:none;display:grid;gap:8px;align-content:start}
+.card strong{font:700 19px/1.15 Gabarito,Figtree,sans-serif}.card:hover strong{text-decoration:underline}
+.card span,.meta,.note{color:var(--soft)}.sun .meta{color:var(--ink)}
+.mini{position:relative;height:120px;border:2px solid var(--line);overflow:hidden}
+.mini i{position:absolute;background:var(--bg);border:0 solid var(--line);border-width:0 1px 1px 0}.mini i.on{background:var(--sun)}
+.tools{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-bottom:14px}
+.step{display:flex;align-items:center;gap:8px}.step output{font:700 25px Gabarito,sans-serif;min-width:1.6em;text-align:center}
+.scroll{overflow-x:auto;border:2px solid var(--line)}
+table{border-collapse:separate;border-spacing:0;width:100%;line-height:1.3}
+th,td{border:0 solid var(--line);border-width:0 1.5px 1.5px 0;padding:0;font-weight:400;text-align:left}
+.edge{border-right:0}
+.ing{position:sticky;left:0;z-index:1;background:var(--bg);width:300px;min-width:min(44vw,300px);border-right-width:2px}
+.ing label{display:flex;gap:10px;align-items:center;min-height:44px;padding:6px 10px;cursor:pointer}
+.ing input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--red)}
+.ing b,li b{font-weight:600}
+.ing:has(:checked){background:var(--done)}.ing :checked+span{text-decoration:line-through;color:var(--soft)}
+.op{min-width:104px;padding:8px 10px;text-align:center;background:color-mix(in srgb,var(--sun) 38%,var(--bg))}
+.first{padding:10px;text-align:left;font-weight:600;background:var(--sun)}
+.body{display:grid;gap:36px;grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+ol{padding-left:1.4em;margin:12px 0 0;display:grid;gap:10px;max-width:68ch}li::marker{font-weight:600}
+aside{display:grid;gap:10px;align-content:start}
+@media(max-width:760px){.body{grid-template-columns:minmax(0,1fr)}.ing{width:44vw}table{font-size:14px}.ing label{padding:6px 8px;gap:8px}}
+</style></head><body>
+<div id="home">
+<header class="band sun top"><h1>Marty's recipes</h1><input type="search" id="q" placeholder="Search by name or ingredient" aria-label="Search recipes"></header>
+<main class="band" id="list"></main>
+</div>
+<div id="page" hidden>
+<header class="band sun top"><a class="back" href="#home">All recipes</a><h1 id="name"></h1><p id="intro"></p><p class="meta" id="meta"></p></header>
+<main>
+<section class="band"><div class="tools">
+<div class="step"><span id="sl">Servings</span><button id="less" aria-label="Fewer servings">−</button><output id="n" aria-labelledby="sl"></output><button id="more" aria-label="More servings">+</button><button id="reset">Reset</button></div>
+<div class="step"><span id="prep" role="status"></span><button id="clear">Clear checks</button></div></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Recipe chart"><table id="chart"></table></div>
+<p class="note" id="scaled" style="margin-top:12px"></p></section>
+<section class="band body" style="padding-top:0"><div><h2>Steps</h2><ol id="steps"></ol></div><aside id="aside"></aside></section>
+</main></div>
+<script>
+// Each recipe is a tree: o('what to do', ...things it uses), innermost first.
+// {2 tbsp} is an amount that scales; {1 onion|onions} also gets a plural.
+const o = (op, ...kids) => ({op, kids});
+const CHARTS = {
+'chicken-tortilla-soup': {group: 'Soups', tree:
+  o('serve topped with everything', o('stir in, taste for salt', o('simmer 5 min',
+    o('boil, simmer covered 20 min, shred the chicken and return it',
+      o('stir 30 sec', o('cook over medium until soft, 5 min', '{1 tbsp} olive oil', '{1 onion|onions}, diced', '{1 jalapeño|jalapeños}, seeded and diced (skip for mild)'),
+        '{3 garlic clove|garlic cloves}, minced', '{1 tsp} ground cumin', '{2 tsp} chili powder', '{0.5 tsp} smoked paprika'),
+      '{1 can|cans} (14 oz) fire-roasted diced tomatoes', '{4 cup|cups} chicken broth', '{1 tsp} salt', '{1 lb} boneless skinless chicken thighs, whole'),
+    '{1 can|cans} (15 oz) black beans, drained', '{1 cup|cups} frozen corn'), '{1 lime|limes}, juiced'),
+    '{2 cup|cups} tortilla chips, crushed', '{1 avocado|avocados}', '{0.5 cup|cups} shredded cheese', '{2 tbsp} cilantro')},
+'chicken-marsala-mushroom-soup': {group: 'Soups', tree:
+  o('top, serve with crusty bread', o('stir in', o('simmer 15 min',
+    o('pour in, scrape up the browned bits', o('stir 1 min', o('cook 1 min', o('brown in one layer, 8 min', '{2 tbsp} butter', '{12 oz} cremini mushrooms, sliced'),
+      '{2 shallot|shallots}, minced', '{3 garlic clove|garlic cloves}, minced'), '{2 tbsp} flour'), '{0.5 cup|cups} marsala wine (or dry sherry)'),
+    '{3 cup|cups} chicken broth', '{1 tsp} fresh thyme leaves',
+    o('brown over medium-high, 6 min, set aside', '{1 lb} boneless skinless chicken thighs, bite-size pieces', '{0.5 tsp} salt', '{0.25 tsp} black pepper', '{1 tbsp} olive oil')),
+    '{0.5 cup|cups} heavy cream', '{0.5 tsp} salt', '{0.25 tsp} black pepper'), '{0.25 cup|cups} grated parmesan', '{2 tbsp} parsley')},
+'garlic-ginger-chicken-mushroom-stir-fry': {group: 'Chicken', tree:
+  o('serve over rice, sprinkle on top', o('toss until glossy, 1 min',
+    o('sear over high, 2 min per side, set aside', o('toss, sit 10 min', '{1 lb} chicken breast, thinly sliced', '{1 tbsp} cornstarch', '{1 tbsp} soy sauce'), '{1 tbsp} neutral oil'),
+    o('stir 30 sec', o('brown, 5 min', '{1 tbsp} neutral oil', '{8 oz} mushrooms, sliced'), '{4 garlic clove|garlic cloves}, minced', '{1 tbsp} grated ginger', '{3 green onion|green onions}, sliced, white parts', '{0.25 tsp} red pepper flakes (optional)'),
+    o('whisk', '{3 tbsp} soy sauce', '{1 tbsp} cornstarch', '{2 tbsp} oyster sauce', '{1 tbsp} honey or brown sugar', '{1 tbsp} rice vinegar', '{1 tsp} toasted sesame oil', '{0.33333 cup|cups} water')),
+    '{2 cup|cups} cooked rice', 'Green onion tops', 'Sesame seeds')},
+'chicken-mushroom-stroganoff': {group: 'Chicken', tree:
+  o('serve over the noodles with herbs', o('toss', o('cook, drain', '{8 oz} wide egg noodles'), '{1 tbsp} butter'),
+    o('stir in off the heat, don’t boil', o('simmer 5 min',
+      o('stir 1 min', o('stir 30 sec', o('cook until golden, 7 min', '{2 tbsp} butter', '{8 oz} mushrooms, sliced', '{1 onion|onions}, diced'), '{3 garlic clove|garlic cloves}, minced'), '{1 tbsp} flour'),
+      '{1.25 cup|cups} chicken broth', '{1 tbsp} Worcestershire sauce', '{1 tsp} Dijon mustard',
+      o('brown, 6 min, set aside', '{1 lb} chicken breast, bite-size pieces', '{0.5 tsp} salt', '{0.25 tsp} black pepper', '{0.25 tsp} smoked paprika', '{1 tbsp} olive oil')),
+      '{0.5 cup|cups} sour cream, room temperature (or Greek yogurt)', '{0.5 tsp} salt', '{0.25 tsp} black pepper', '{0.25 tsp} smoked paprika'), '{2 tbsp} parsley or dill')},
+'fish-sauce-caramel-chicken-thighs': {group: 'Chicken', tree:
+  o('top', o('squeeze in, adjust', o('simmer uncovered until sticky, 15 min', o('color 2 min, stir to coat',
+    o('toss, sit 10 min', '{1.25 lb} boneless skinless chicken thighs, large bite-size pieces', '{1 tbsp} fish sauce', '{0.5 tsp} black pepper'),
+    o('cook 30 sec', o('melt over medium, 2 min', '{3 tbsp} brown sugar', '{1 tbsp} neutral oil'), '{1 shallot|shallots}, sliced', '{4 garlic clove|garlic cloves}, minced', '{1 tbsp} minced ginger', '{0.5 tsp} red pepper flakes or sliced chili')),
+    '{0.33333 cup|cups} water', '{2 tbsp} fish sauce'), '{0.5 lime|limes}'), '{2 green onion|green onions}', '{2 tbsp} cilantro')},
+'pan-seared-garlic-herb-chicken-thighs': {group: 'Chicken', tree:
+  o('rest 5 min, slice', o('turn in the glaze, 1 min', o('low heat, 30 sec', o('flip, medium, to at least 165°F, 6 min', o('sear smooth side down over medium-high, 6 min',
+    o('pat dry, rub', '{1.25 lb} boneless skinless chicken thighs', '{0.75 tsp} salt', '{0.5 tsp} black pepper', '{0.5 tsp} garlic powder', '{0.5 tsp} paprika', '{0.5 tsp} dried thyme or Italian seasoning'), '{1 tbsp} olive oil')),
+    '{1 tbsp} butter', '{2 garlic clove|garlic cloves}, minced'), '{1 tbsp} honey (optional)', '{2 tbsp} lemon juice or chicken broth'))},
+'blackened-chicken-thighs-alfredo': {group: 'Chicken', tree:
+  o('slice the chicken, put it all together', 
+    o('flip, medium, to at least 165°F, 5 min, rest', o('sear over medium-high, 5 min', o('pat dry, press on both sides', '{1 lb} boneless skinless chicken thighs', '{2 tsp} smoked paprika', '{1 tsp} garlic powder', '{1 tsp} onion powder', '{0.5 tsp} dried thyme', '{0.5 tsp} dried oregano', '{0.5 tsp} cayenne', '{0.5 tsp} brown sugar', '{0.75 tsp} salt', '{0.5 tsp} black pepper'), '{1 tbsp} olive oil')),
+    o('toss, loosen with pasta water', o('boil until al dente, broccoli in for the last 3 min, save {1 cup|cups} pasta water', '{8 oz} fettuccine', '{1 tbsp} salt, for the water', '{1 small head|small heads} broccoli (about {2 cup|cups} florets)'),
+      o('stir in on low by the handful, don’t boil', o('simmer gently, 4 min', o('cook over medium-low, 30 sec', '{3 tbsp} butter', '{3 garlic clove|garlic cloves}, minced'), '{1 cup|cups} heavy cream'), '{0.75 cup|cups} grated parmesan')),
+    '{2 tbsp} parsley', 'Extra parmesan')},
+'garlic-noodles': {group: 'Noodles', tree:
+  o('toss hard over high until creamy, 30 sec', o('cook in unsalted water, save some of it', '{250 g} ({0.5 lb}) dry spaghetti, or {150 g} ({0.33333 lb}) fresh egg noodles'),
+    o('stir to combine', o('cook 2 min, don’t brown', o('melt over medium', '{2 tbsp} butter'), '{12 garlic clove|garlic cloves}, minced'), '{1 tbsp} oyster sauce', '{2 tsp} soy sauce or Maggi seasoning', '{2 tsp} fish sauce'),
+    '{30 g} ({1 oz}) grated Parmesan or Pecorino', 'Scallions, thinly sliced (optional)')},
+'lemon-garlic-salmon-orzo-asparagus': {group: 'Salmon', first: 'Preheat the oven to 400°F', tree:
+  o('salmon on orzo, pan juices over, finish with herbs and lemon',
+    o('roast until it flakes, 12 min', o('toss on a sheet pan', '{1 lb} asparagus, woody ends snapped off', '{2 tbsp} olive oil', 'Pinch of salt (the whole dish uses {1.5 tsp})'),
+      o('season, spoon the butter over, put mid-pan', '{2 salmon fillet|salmon fillets} (about 6 oz each)', 'Salt and {0.5 tsp} black pepper', o('mix', '{2 tbsp} butter, melted', '{2 garlic clove|garlic cloves}, minced', '{1 lemon|lemons}, zest, plus juice of half', '{1 tsp} dried oregano or Italian seasoning'))),
+    o('stir in off the heat, salt to taste', o('simmer uncovered, stirring often, 12 min', o('toast 2 min', o('warm 30 sec', '{1 tbsp} olive oil', '{2 garlic clove|garlic cloves}, minced'), '{1 cup|cups} orzo'), '{2.25 cup|cups} chicken broth'),
+      '{1 tbsp} butter', '{0.33333 cup|cups} grated parmesan', '{1 lemon|lemons}, zest and juice', '{2 cup|cups} baby spinach (optional)'),
+    '{2 tbsp} parsley or dill', 'Leftover lemon half, for slices and squeezing')},
+'instant-pot-cilantro-lime-jasmine-rice': {group: 'Sides', tree:
+  o('fold in, taste', o('fluff', o('Pressure Cook on High 4 min, wait 10 min, then vent', o('rinse, shake off water', '{1.5 cup|cups} jasmine rice'), '{1.5 cup|cups} water or chicken broth', '{1 tbsp} butter or olive oil', '{0.75 tsp} salt')), '{1 lime|limes}, zest and juice', '{0.33333 cup|cups} cilantro, chopped')},
+'crispy-smashed-butter-gold-potatoes': {group: 'Sides', tree:
+  o('finish, serve right away', o('flip, cook 4 min', o('crisp over medium-high without moving, 5 min', o('press to 1/2 inch', o('boil from cold until tender, 18 min, drain, steam-dry 3 min', '{1 lb} butter gold potatoes (halve any bigger than a golf ball)', '{1 tbsp} salt, for the water')), '{3 tbsp} olive oil'), '{1 tbsp} butter', '{0.5 tsp} garlic powder'), '{0.5 tsp} flaky or kosher salt', '{0.25 tsp} black pepper', '{1 tbsp} parsley or chives')},
+'melting-cabbage-smashed-potatoes-dinner': {group: 'Full dinners', first: 'Preheat the oven to 350°F', tree:
+  o('plate, spoon sauce over both, top', o('pour sauce over, bake until tender, 50–60 min', o('sear over medium, 2–3 min per side, pack into dish', '{0.5 medium green cabbage|medium green cabbages}, in 4 wedges per half', '{1 tbsp} olive oil'),
+      o('simmer until slightly thick, 4 min', o('scrape up the browned bits', o('cook 1 min', '{1.5 tbsp} unsalted butter', '{1 small shallot|small shallots}, minced', '{3 garlic clove|garlic cloves}, minced'), '{0.5 cup|cups} low-sodium chicken broth'), '{1 cup|cups} heavy cream', '{0.5 cup|cups} grated parmesan', '{1 tbsp} chili oil', '{0.5 tsp} dried oregano', '{0.25 tsp} salt', '{0.25 tsp} black pepper')),
+    o('season', o('flip, cook 4 min', o('crisp without moving, 5 min', o('boil 25 min, drain, steam-dry 3 min, press to 1/2 inch', '{1 lb} butter gold potatoes', '{1 tbsp} salt, for the water'), '{3 tbsp} olive oil'), '{1 tbsp} butter', '{0.5 tsp} garlic powder'), '{0.5 tsp} flaky salt', '{0.25 tsp} black pepper'),
+    '{2 tbsp} parsley', 'Extra parmesan')},
+};
+
+const TEXT = {
+ "blackened-chicken-thighs-alfredo": {
+  "name": "Blackened Chicken Thighs Alfredo with Steamed Broccoli",
+  "intro": "",
+  "serves": "2",
+  "time": "about 35 minutes",
+  "source": "Claude cooking chat",
+  "steps": [
+   "Bring salted water to a boil. Pat the chicken dry and press the blackening mix onto both sides.",
+   "Sear the chicken in the oil in a heavy skillet over medium-high heat, without moving, about 5 minutes. Use the vent fan.",
+   "Flip, lower to medium, and cook to at least 165°F, about 5 minutes. Rest it on a board.",
+   "Cook the fettuccine until al dente. Add the broccoli florets for the last 3 minutes, or steam them in a basket over the pot for 4–5 minutes. Save {1 cup|cups} pasta water.",
+   "In the wiped skillet over medium-low, melt the butter and cook the garlic 30 seconds. Add the cream and simmer gently 4 minutes.",
+   "On low, stir in the parmesan a handful at a time. Don’t let it boil.",
+   "Toss the pasta in the sauce, loosening with pasta water. Top with sliced chicken, broccoli, parsley and extra parmesan."
+  ],
+  "notes": ""
+ },
+ "chicken-marsala-mushroom-soup": {
+  "name": "Chicken Marsala Mushroom Soup",
+  "intro": "Chicken marsala in a bowl.",
+  "serves": "2",
+  "time": "about 40 minutes",
+  "source": "Claude cooking chat",
+  "steps": [
+   "Season the chicken with half the salt and pepper. Brown it in the oil over medium-high heat, about 6 minutes, then set aside.",
+   "Melt the butter in the same pot. Add the mushrooms in one layer and brown well, about 8 minutes.",
+   "Add the shallots and garlic for 1 minute, then the flour for another minute.",
+   "Pour in the marsala and scrape up the browned bits. Add the broth, thyme and chicken. Simmer 15 minutes.",
+   "Stir in the cream and remaining salt and pepper. Top with parmesan and parsley. Serve with crusty bread."
+  ],
+  "notes": ""
+ },
+ "chicken-mushroom-stroganoff": {
+  "name": "Chicken Mushroom Stroganoff",
+  "intro": "Over egg noodles.",
+  "serves": "2",
+  "time": "about 30 minutes",
+  "source": "Claude cooking chat",
+  "steps": [
+   "Cook the noodles, drain, and toss with {1 tbsp} butter.",
+   "Season the chicken with half the salt, pepper and paprika. Brown it in the oil, about 6 minutes, then set aside.",
+   "Add the remaining butter, mushrooms and onion. Cook until golden, about 7 minutes, then add the garlic for 30 seconds.",
+   "Stir in the flour for 1 minute. Add the broth, Worcestershire and Dijon, return the chicken, and simmer 5 minutes.",
+   "Off the heat, stir in the sour cream. Don’t boil it after this. Season and serve over the noodles with herbs."
+  ],
+  "notes": ""
+ },
+ "chicken-tortilla-soup": {
+  "name": "Chicken Tortilla Soup",
+  "intro": "Smoky and a little spicy.",
+  "serves": "2",
+  "time": "about 35 minutes",
+  "source": "Claude cooking chat",
+  "steps": [
+   "Heat the oil in a pot over medium heat. Cook the onion and jalapeño until soft, about 5 minutes. Stir in the garlic and spices for 30 seconds.",
+   "Add the tomatoes, broth, salt and whole chicken thighs. Boil, then simmer covered for 20 minutes.",
+   "Shred the chicken with two forks and return it to the pot.",
+   "Add the beans and corn and simmer 5 minutes. Stir in the lime juice and taste for salt.",
+   "Serve topped with crushed chips, avocado, cheese and cilantro."
+  ],
+  "notes": ""
+ },
+ "crispy-smashed-butter-gold-potatoes": {
+  "name": "Crispy Smashed Butter Gold Potatoes",
+  "intro": "",
+  "serves": "2",
+  "time": "about 35 minutes",
+  "source": "Claude cooking chat",
+  "steps": [
+   "Cover the potatoes with cold salted water. Boil until fork-tender, about 18 minutes after it boils.",
+   "Drain and let them steam-dry for 3 minutes.",
+   "Press each one flat to about 1/2 inch with the bottom of a glass.",
+   "Heat the oil in a skillet over medium-high. Crisp the potatoes without moving them for 5 minutes.",
+   "Flip, add the butter and garlic powder, and cook 4 more minutes.",
+   "Finish with salt, pepper and herbs. Serve right away."
+  ],
+  "notes": ""
+ },
+ "fish-sauce-caramel-chicken-thighs": {
+  "name": "Fish Sauce Caramel Chicken Thighs",
+  "intro": "Vietnamese-style sticky glaze. Great with <a href=\"#instant-pot-cilantro-lime-jasmine-rice\">cilantro lime rice</a>.",
+  "serves": "2",
+  "time": "about 35 minutes",
+  "source": "Claude cooking chat",
+  "steps": [
+   "Toss the chicken with {1 tbsp} fish sauce and the pepper. Let it sit 10 minutes.",
+   "Melt the brown sugar with the oil over medium heat until it bubbles and darkens slightly, about 2 minutes. Watch it closely.",
+   "Add the shallot, garlic, ginger and chili for 30 seconds.",
+   "Add the chicken, let it color for 2 minutes, then stir to coat.",
+   "Add the water and remaining fish sauce. Simmer uncovered about 15 minutes, until the chicken is cooked and the sauce is sticky.",
+   "Squeeze in the lime and adjust with sugar or lime. Top with green onions and cilantro."
+  ],
+  "notes": ""
+ },
+ "garlic-ginger-chicken-mushroom-stir-fry": {
+  "name": "Garlic-Ginger Chicken &amp; Mushroom Stir-Fry",
+  "intro": "Serve over rice.",
+  "serves": "2",
+  "time": "about 25 minutes",
+  "source": "Claude cooking chat",
+  "steps": [
+   "Toss the chicken with {1 tbsp} cornstarch and {1 tbsp} soy sauce. Let it sit 10 minutes.",
+   "Whisk the rest of the soy and cornstarch with the oyster sauce, honey, vinegar, sesame oil and water.",
+   "Sear the chicken in half the oil over high heat, 2 minutes per side, then set aside.",
+   "Add the rest of the oil and the mushrooms and brown, about 5 minutes. Add the garlic, ginger, green onion whites and pepper flakes for 30 seconds.",
+   "Return the chicken, add the sauce and toss until glossy, about 1 minute. Serve over rice with the green onion tops and sesame seeds."
+  ],
+  "notes": ""
+ },
+ "garlic-noodles": {
+  "name": "Garlic Noodles",
+  "intro": "",
+  "serves": "2–3",
+  "time": "",
+  "source": "<a href=\"https://www.youtube.com/watch?v=wK9OHVxB_Z8\">Garlic Noodles – Kenji’s Cooking Show</a>, J. Kenji López-Alt",
+  "steps": [
+   "Cook the pasta according to package instructions in unsalted water (the sauce is very salty; if using fresh noodles, cook them at the start of step 2). Meanwhile, melt the butter in a large skillet or saucepan over medium heat. Add the garlic and cook, stirring, until fragrant but not browned, about 2 minutes. Add the oyster sauce, soy sauce, and fish sauce and stir to combine.",
+   "Using tongs, transfer the cooked noodles to the garlic sauce. Increase heat to high, add cheese and scallions, and stir and toss vigorously until the sauce is creamy and emulsified, about 30 seconds. If sauce looks too watery, let it keep reducing. If it looks greasy, splash some more pasta water into it and let it reemulsify. Serve immediately."
+  ],
+  "notes": ""
+ },
+ "instant-pot-cilantro-lime-jasmine-rice": {
+  "name": "Instant Pot Cilantro Lime Jasmine Rice",
+  "intro": "The key is a 1:1 rice-to-water ratio.",
+  "serves": "4",
+  "time": "about 25 minutes including pressure time",
+  "source": "Claude cooking chat",
+  "steps": [
+   "Rinse the rice until the water runs mostly clear. Shake off the excess water.",
+   "Add the rice, liquid, butter and salt to the pot. Level the rice under the liquid.",
+   "Use the black locking lid (not the glass one) with the valve on Sealing. Press Pressure Cook, set High, and set 4 minutes.",
+   "When it beeps, the Keep Warm light comes on and the timer counts up. Wait until it reads 00:10, then turn the valve to Venting.",
+   "Once the float valve drops, fluff the rice and fold in the lime and cilantro. Taste and adjust."
+  ],
+  "notes": "For 1 cup of rice, use 1 cup of water and the same cook time."
+ },
+ "lemon-garlic-salmon-orzo-asparagus": {
+  "name": "Lemon-Garlic Salmon with Lemony Orzo &amp; Asparagus",
+  "intro": "Salmon and asparagus share one sheet pan while the orzo cooks on the stove.",
+  "serves": "2",
+  "time": "about 25 minutes",
+  "source": "Claude cooking chat",
+  "steps": [
+   "Preheat the oven to 400°F. Mix {2 tbsp} melted butter with half the garlic, the zest of {1 lemon|lemons}, the juice of {0.5 lemon|lemons} and the oregano.",
+   "In a saucepan, warm {1 tbsp} oil with the rest of the garlic for 30 seconds. Toast the orzo 2 minutes, add the broth, and simmer uncovered, stirring often, about 12 minutes.",
+   "Toss the asparagus with the remaining oil and a pinch of salt on a sheet pan. Add the salmon in the middle, season, and spoon the lemon-garlic butter over it. Top with lemon slices.",
+   "Roast about 12 minutes, until the salmon flakes easily. Thick fillets need 2–4 minutes more.",
+   "Off the heat, stir the remaining butter, the parmesan, the rest of the zest, the juice of {1 lemon|lemons} and the spinach into the orzo. Salt to taste.",
+   "Serve the salmon on the orzo with the vegetable alongside. Spoon the pan juices over and add herbs and a squeeze of lemon."
+  ],
+  "notes": "<strong>Broccoli swap:</strong> broccoli needs a head start. Roast the florets alone for 8 minutes, push them to the sides, add the salmon, and roast together for 12 minutes."
+ },
+ "melting-cabbage-smashed-potatoes-dinner": {
+  "name": "Melting Cabbage + Smashed Potatoes Dinner",
+  "intro": "The cabbage is Herman at Home’s recipe, halved, served with <a href=\"#crispy-smashed-butter-gold-potatoes\">smashed potatoes</a>. One skillet does the cabbage, sauce and potatoes.",
+  "serves": "2",
+  "time": "about 1 hour 20 minutes",
+  "source": "<a href=\"https://hermanathome.com/garlic-butter-melting-cabbage/\">Garlic Butter Melting Cabbage – Herman at Home</a>, adapted in Claude cooking chat",
+  "steps": [
+   "<strong>0:00 – Prep.</strong> Preheat the oven to 350°F. Cut the cabbage, mince the shallot and garlic, grate the parmesan, chop the parsley.",
+   "<strong>0:05 – Sear the cabbage.</strong> Heat the oil in a large skillet over medium. Sear the wedges cut-side down until golden, 2–3 minutes per side. Pack them snugly into an 8x8 or 9x9 dish.",
+   "<strong>0:12 – Make the sauce.</strong> In the same skillet, melt the butter and cook the shallot and garlic 1 minute. Add the broth and scrape up the browned bits. Stir in the cream, parmesan, chili oil, oregano, salt and half the pepper. Simmer about 4 minutes until slightly thickened.",
+   "<strong>0:20 – Bake.</strong> Pour the sauce over the cabbage. Bake 50–60 minutes, until tender and lightly golden. Rinse the skillet.",
+   "<strong>0:45 – Boil the potatoes.</strong> Start them in cold salted water and cook until fork-tender, about 25 minutes total.",
+   "<strong>1:10 – Smash.</strong> Drain, steam-dry 3 minutes, and press each potato to 1/2 inch.",
+   "<strong>1:13 – Crisp.</strong> Heat the oil in the skillet over medium-high. Cook the potatoes 5 minutes untouched, flip, add the butter and garlic powder, and cook 4 more. Pull the cabbage when a knife slides in easily.",
+   "<strong>1:20 – Plate.</strong> Season the potatoes. Serve a cabbage wedge with potatoes, spoon the sauce over both, and top with parsley and parmesan."
+  ],
+  "notes": "<strong>No heavy cream?</strong> Use {1 cup|cups} plain unsweetened oat milk. Stir {1 tbsp} flour into the butter after the garlic and cook 1 minute before adding the broth and oat milk. Simmer until it coats a spoon. After baking, stir {2}–{3 tbsp} Greek yogurt into the sauce, off the heat."
+ },
+ "pan-seared-garlic-herb-chicken-thighs": {
+  "name": "Pan-Seared Garlic Herb Chicken Thighs",
+  "intro": "With an optional honey-garlic glaze.",
+  "serves": "2",
+  "time": "about 20 minutes",
+  "source": "Claude cooking chat",
+  "steps": [
+   "Pat the chicken dry and rub with the mixed seasonings.",
+   "Sear in the oil over medium-high heat, smooth side down, without moving, about 6 minutes.",
+   "Flip, lower to medium, and cook to at least 165°F (175°F is juiciest), about 6 minutes.",
+   "On low heat, add the butter and garlic for 30 seconds, then the honey and lemon juice. Turn the chicken in the glaze for 1 minute.",
+   "Rest 5 minutes, then slice."
+  ],
+  "notes": ""
+ }
+};
+</script>
+<script>
+{
+const $ = i => document.getElementById(i), IDS = Object.keys(CHARTS);
+const load = k => { try { return JSON.parse(localStorage.getItem('recipes:' + k)) } catch { return null } };
+const save = (k, v) => { try { localStorage.setItem('recipes:' + k, JSON.stringify(v)) } catch {} };
+
+const FR = [[0,''],[1/8,'1/8'],[1/4,'1/4'],[1/3,'1/3'],[3/8,'3/8'],[1/2,'1/2'],[5/8,'5/8'],[2/3,'2/3'],[3/4,'3/4'],[7/8,'7/8'],[1,'']];
+const frac = x => {
+  if (x < 1/8) return '1/8';
+  const w = Math.floor(x + 1e-4), r = Math.max(0, x - w);
+  const best = FR.reduce((a, b) => Math.abs(b[0] - r) < Math.abs(a[0] - r) ? b : a);
+  const whole = best[0] === 1 ? w + 1 : w;
+  return [whole || '', best[1]].filter(Boolean).join(' ');
+};
+const near = (x, s) => Math.abs(x / s - Math.round(x / s)) < .01;
+const amount = (n, one, many, f) => {
+  let x = n * f, u = one, m = many;
+  if (f !== 1) {
+    if (u === 'tsp' && x >= 3 && near(x / 3, .5)) { x /= 3; u = 'tbsp' }
+    if (u === 'tbsp' && x < 1) { x *= 3; u = 'tsp' }
+    if (u === 'tbsp' && x >= 4 && near(x / 16, .25)) { x /= 16; u = 'cup'; m = 'cups' }
+    if (u === 'cup' && x < .24) { x *= 16; u = 'tbsp'; m = '' }
+  }
+  const v = u === 'g' ? Math.round(x) : frac(x);
+  return '<b>' + v + (u ? ' ' + (x > 1.01 && m ? m : u) : '') + '</b>';
+};
+// Text is written by the page's author and already escaped by build.py.
+const fill = (s, f) => s.replace(/\{([\d.]+)(?: ([^}|]+)(?:\|([^}]+))?)?\}/g, (_, n, a, b) => amount(+n, a || '', b || '', f));
+
+const depth = t => t.op ? 1 + Math.max(...t.kids.map(depth)) : 0;
+const layout = tree => {
+  const cells = []; let row = 0;
+  const put = (t, end) => {
+    if (!t.op) {
+      cells.push({r: row, c: 0, rs: 1, cs: 1, ing: t});
+      if (end > 1) cells.push({r: row, c: 1, rs: 1, cs: end - 1});
+      row++; return;
+    }
+    const d = depth(t), r = row;
+    t.kids.forEach(k => put(k, d));
+    cells.push({r, c: d, rs: row - r, cs: end - d, op: t.op});
+  };
+  const w = depth(tree) + 1; put(tree, w);
+  return {cells: cells.sort((a, b) => a.r - b.r || a.c - b.c), rows: row, cols: w};
+};
+const L = Object.fromEntries(IDS.map(i => [i, layout(CHARTS[i].tree)]));
+
+const mini = l => {
+  const x = c => c ? 28 + 72 * (c - 1) / (l.cols - 1) : 0, h = 100 / l.rows;
+  return `<div class="mini" aria-hidden="true">${l.cells.map(c => `<i class="${c.op ? 'on' : ''}" style="left:${x(c.c)}%;width:${x(c.c + c.cs) - x(c.c)}%;top:${c.r * h}%;height:${c.rs * h}%"></i>`).join('')}</div>`;
+};
+const drawList = () => {
+  const words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean), groups = {};
+  IDS.forEach(i => {
+    const hay = (TEXT[i].name + ' ' + L[i].cells.map(c => c.ing || '').join(' ')).toLowerCase();
+    if (words.every(w => hay.includes(w))) (groups[CHARTS[i].group] ??= []).push(i);
+  });
+  $('list').innerHTML = Object.entries(groups).map(([g, ids]) => `<section><h2>${g}</h2><div class="cards">${ids.map(i =>
+    `<a class="card" href="#${i}">${mini(L[i])}<strong>${TEXT[i].name}</strong><span>${['Serves ' + TEXT[i].serves, TEXT[i].time].filter(Boolean).join(', ')}</span></a>`).join('')}</div></section>`).join('') || '<p>No recipe matches that. Try one ingredient, such as salmon.</p>';
+};
+
+let id = null, n = 2, checks = [];
+const base = () => parseInt(TEXT[id].serves);
+const progress = () => { $('prep').textContent = `${checks.length} of ${L[id].rows} prepped`; $('clear').disabled = !checks.length };
+const draw = () => {
+  const t = TEXT[id], l = L[id], f = n / base();
+  $('n').textContent = n; $('less').disabled = n <= 1; $('more').disabled = n >= 24; $('reset').disabled = f === 1;
+  const rows = Array.from({length: l.rows}, () => '');
+  l.cells.forEach(c => {
+    const span = `${c.rs > 1 ? ` rowspan="${c.rs}"` : ''}${c.cs > 1 ? ` colspan="${c.cs}"` : ''}`;
+    rows[c.r] += c.ing ? `<th scope="row" class="ing"><label><input type="checkbox" id="c${c.r}" ${checks.includes(c.r) ? 'checked' : ''}><span>${fill(c.ing, f)}</span></label></th>`
+      : c.op ? `<td class="op${c.c + c.cs === l.cols ? ' edge' : ''}"${span}>${fill(c.op, f)}</td>` : `<td${span}></td>`;
+  });
+  $('chart').innerHTML = (CHARTS[id].first ? `<tr><td class="first" colspan="${l.cols}">${CHARTS[id].first}</td></tr>` : '') + rows.map(r => `<tr>${r}</tr>`).join('');
+  $('steps').innerHTML = t.steps.map(s => `<li>${fill(s, f)}</li>`).join('');
+  $('aside').innerHTML = (t.notes ? `<h2>Notes</h2><p>${fill(t.notes, f)}</p>` : '') + `<h2>Source</h2><p>${t.source}</p>`;
+  $('scaled').textContent = (t.serves.includes('–') ? `Written to serve ${t.serves}; scaled here as ${base()}. ` : '') + (f === 1 ? '' : 'Amounts are scaled and rounded to easy measures. Times and temperatures are not: bigger batches may need more time, a bigger pan or browning in rounds.');
+  progress();
+};
+const setN = v => { n = Math.min(24, Math.max(1, v)); save('n:' + id, n); draw() };
+$('less').onclick = () => setN(n - 1);
+$('more').onclick = () => setN(n + 1);
+$('reset').onclick = () => setN(base());
+$('clear').onclick = () => { checks = []; save('c:' + id, checks); draw() };
+$('chart').onchange = e => {
+  const r = +e.target.id.slice(1);
+  checks = e.target.checked ? [...checks, r] : checks.filter(x => x !== r);
+  save('c:' + id, checks); progress();
+};
+const route = () => {
+  const h = location.hash.slice(1);
+  id = CHARTS[h] ? h : null;
+  $('home').hidden = !!id; $('page').hidden = !id;
+  if (id) {
+    const t = TEXT[id];
+    n = load('n:' + id) || base(); checks = (load('c:' + id) || []).filter(r => r < L[id].rows);
+    $('name').textContent = ''; $('name').innerHTML = t.name; $('intro').innerHTML = t.intro; $('intro').hidden = !t.intro;
+    $('meta').textContent = ['Serves ' + t.serves, t.time].filter(Boolean).join(', ');
+    draw();
+  }
+  scrollTo(0, 0);
+};
+$('q').oninput = drawList;
+addEventListener('hashchange', route);
+const start = d => { $('q').value = d?.q || ''; drawList(); route() };
+window.claude?.hot?.snapshot(() => ({q: $('q').value}));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
+}
+</script></body></html>

@@ -31,3 +31,11 @@ One Markdown file per recipe in `recipes/`. Copy `TEMPLATE.md` to start a new on
 ## Full dinners
 
 - [Melting Cabbage + Smashed Potatoes Dinner](recipes/melting-cabbage-smashed-potatoes-dinner.md)
+
+## Website
+
+`docs/index.html` is the site: recipe charts, a servings calculator and prep checkboxes. To add a recipe:
+
+1. Add its Markdown file to `recipes/`.
+2. Add its chart to `site/charts.js`.
+3. Run `python3 site/build.py`, then commit and push.
