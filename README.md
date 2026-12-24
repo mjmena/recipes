@@ -15,6 +15,10 @@ One Markdown file per recipe in `recipes/`. Copy `TEMPLATE.md` to start a new on
 - [Pan-Seared Garlic Herb Chicken Thighs](recipes/pan-seared-garlic-herb-chicken-thighs.md)
 - [Blackened Chicken Thighs Alfredo with Steamed Broccoli](recipes/blackened-chicken-thighs-alfredo.md)
 
+## Noodles
+
+- [Garlic Noodles](recipes/garlic-noodles.md)
+
 ## Salmon
 
 - [Lemon-Garlic Salmon with Lemony Orzo & Asparagus](recipes/lemon-garlic-salmon-orzo-asparagus.md)
